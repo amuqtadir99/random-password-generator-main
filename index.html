@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password &amp; Key Generator</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="wrapper">
+            <header>
+                <h1><i class="fas fa-shield-alt"></i> Password &amp; Key Generator</h1>
+                <p>Generate secure passwords, keys, and passphrases</p>
+            </header>
+
+            <!-- Mode Tabs -->
+            <div class="mode-tabs">
+                <button class="mode-tab active" data-mode="simple">
+                    <i class="fas fa-lock"></i> Simple
+                </button>
+                <button class="mode-tab" data-mode="advanced">
+                    <i class="fas fa-cogs"></i> Advanced
+                </button>
+            </div>
+
+            <!-- Simple Mode Panel -->
+            <div class="mode-panel active" id="simple-panel">
+                <div class="option-group">
+                    <label for="simple-length">Password Length: <span id="simple-length-value">16</span></label>
+                    <input type="range" id="simple-length" min="8" max="64" value="16">
+                </div>
+                <div class="option-group">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="simple-exclude-ambiguous" checked>
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-text">Exclude ambiguous characters
+                            <span class="hint">(l, I, 1, 0, O, etc.)</span>
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Advanced Mode Panel -->
+            <div class="mode-panel" id="advanced-panel">
+                <!-- Advanced Sub-tabs -->
+                <div class="sub-tabs">
+                    <button class="sub-tab active" data-submode="password">Password</button>
+                    <button class="sub-tab" data-submode="hex">Hex Key</button>
+                    <button class="sub-tab" data-submode="base64">Base64 Key</button>
+                    <button class="sub-tab" data-submode="passphrase">Passphrase</button>
+                </div>
+
+                <!-- Advanced Password Options -->
+                <div class="sub-panel active" id="sub-password">
+                    <div class="option-group">
+                        <label for="adv-length">Length: <span id="adv-length-value">32</span></label>
+                        <input type="range" id="adv-length" min="8" max="128" value="32">
+                    </div>
+                    <div class="charset-toggles">
+                        <label class="toggle-label">
+                            <input type="checkbox" data-charset="uppercase" checked>
+                            <span class="toggle-slider"></span>
+                            Uppercase (A-Z)
+                        </label>
+                        <label class="toggle-label">
+                            <input type="checkbox" data-charset="lowercase" checked>
+                            <span class="toggle-slider"></span>
+                            Lowercase (a-z)
+                        </label>
+                        <label class="toggle-label">
+                            <input type="checkbox" data-charset="numbers" checked>
+                            <span class="toggle-slider"></span>
+                            Numbers (0-9)
+                        </label>
+                        <label class="toggle-label">
+                            <input type="checkbox" data-charset="symbols" checked>
+                            <span class="toggle-slider"></span>
+                            Symbols (!@#$%...)
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Hex Key Options -->
+                <div class="sub-panel" id="sub-hex">
+                    <div class="preset-buttons">
+                        <label>Key Length (characters):</label>
+                        <div class="btn-group">
+                            <button class="preset-btn" data-hexlen="32">32</button>
+                            <button class="preset-btn active" data-hexlen="64">64</button>
+                            <button class="preset-btn" data-hexlen="128">128</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Base64 Key Options -->
+                <div class="sub-panel" id="sub-base64">
+                    <div class="preset-buttons">
+                        <label>Key Length (characters):</label>
+                        <div class="btn-group">
+                            <button class="preset-btn" data-b64len="32">32</button>
+                            <button class="preset-btn active" data-b64len="64">64</button>
+                            <button class="preset-btn" data-b64len="128">128</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Passphrase Options -->
+                <div class="sub-panel" id="sub-passphrase">
+                    <div class="option-group">
+                        <label for="passphrase-words">Word Count: <span id="passphrase-words-value">6</span></label>
+                        <input type="range" id="passphrase-words" min="4" max="10" value="6">
+                    </div>
+                    <div class="option-group">
+                        <label for="passphrase-separator">Separator:</label>
+                        <select id="passphrase-separator">
+                            <option value="-">Hyphen (-)</option>
+                            <option value=" ">Space</option>
+                            <option value=".">Period (.)</option>
+                            <option value="_">Underscore (_)</option>
+                        </select>
+                    </div>
+                    <div class="option-group">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="passphrase-capitalize" checked>
+                            <span class="toggle-slider"></span>
+                            Capitalize first letter of each word
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Output Area (shared) -->
+            <div class="output-area">
+                <div class="password-box">
+                    <input type="text" id="password-output" placeholder="Click Generate to create a password" readonly>
+                </div>
+                <!-- Entropy Badge -->
+                <div class="entropy-badge" id="entropy-badge" style="display: none;">
+                    <i class="fas fa-chart-bar"></i>
+                    <span id="entropy-value"></span>
+                </div>
+            </div>
+
+            <button class="generate-btn" id="generate-btn">
+                <i class="fas fa-bolt"></i>
+                Generate
+            </button>
+            <button class="copy-btn" id="copy-btn" style="display: none;">
+                <i class="far fa-copy"></i>
+                Copy to Clipboard
+                <span class="auto-clear-hint" id="auto-clear-hint" style="display: none;">(auto-clears in <span id="clear-countdown">30</span>s)</span>
+            </button>
+
+            <!-- Security Notice -->
+            <div class="security-notice" id="security-notice" style="display: none;">
+                <i class="fas fa-info-circle"></i>
+                <span id="security-notice-text"></span>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="author">
+            <p>Created by <a href="https://github.com/amuqtadir99" target="_blank">Abdul Muqtadir</a> @witwebsolutions | <a href="https://www.witweb.com.au" target="_blank">www.witweb.com.au</a></p>
+        </div>
+    </footer>
+
+    <script src="eff-wordlist.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
